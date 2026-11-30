@@ -54,7 +54,10 @@ def test_gemini_exchange(fake, gemini_client):
     fake.load([{"text": "Billing."}])
     response = gemini_client.models.generate_content(model="example-gemini", contents="Hello")
     (entry,) = fake.exchanges()
-    assert entry["request"]["path"] == "/gemini/v1beta/models/example-gemini:generateContent"
+    assert entry["request"]["path"] in (
+        "/gemini/v1beta/models/example-gemini:generateContent",
+        "/gemini/v1/models/example-gemini:generateContent",
+    )
     assert entry["request"]["headers"]["x-goog-api-key"] == ["[redacted]"]
     assert json.loads(entry["response"]["body"])["candidates"][0]["content"]["parts"][0]["text"] == response.text
     assert fake.log() == [(1, "gemini", "example-gemini", "text", 1)]

@@ -4,6 +4,13 @@ import json
 
 import httpx
 import pytest
+
+try:
+    import httpx2
+except ImportError:
+    READ_TIMEOUT = (httpx.ReadTimeout,)
+else:
+    READ_TIMEOUT = (httpx.ReadTimeout, httpx2.ReadTimeout)
 from google import genai
 from google.genai import errors, types
 from google.oauth2.credentials import Credentials
@@ -249,10 +256,10 @@ def test_first_byte_delay_timeout(fake, server):
     fake.load([{"text": "slow", "firstByteDelayMs": 2000}, {"text": "slow", "firstByteDelayMs": 2000}, {"text": "fast"}])
     client = genai.Client(api_key="not-used", http_options=types.HttpOptions(base_url=f"{server}/gemini/", timeout=500))
     try:
-        with pytest.raises(httpx.ReadTimeout):
+        with pytest.raises(READ_TIMEOUT):
             generate(client)
         fake.wait_for_calls(1)
-        with pytest.raises(httpx.ReadTimeout):
+        with pytest.raises(READ_TIMEOUT):
             list(stream(client))
         fake.wait_for_calls(2)
         assert generate(client).text == "fast"
@@ -271,13 +278,16 @@ def test_scripted_usage(fake, gemini_client):
 def test_embed_content_matches_openai(fake, gemini_client, openai_client):
     fake.load([{"text": "unused"}])
     config = types.EmbedContentConfig(output_dimensionality=8)
-    r = gemini_client.models.embed_content(model="example-gemini", contents=["a", "b"], config=config)
+    # A model id that contains "gemini" is treated as multimodal by recent google-genai
+    # releases, which packs a list of strings into one content. example-embedding stays
+    # on the batch text path used here and by the OpenAI call below.
+    r = gemini_client.models.embed_content(model="example-embedding", contents=["a", "b"], config=config)
     vectors = [e.values for e in r.embeddings]
     assert [len(v) for v in vectors] == [8, 8]
     # The same function on both vendors: the OpenAI default (base64) call gives the same values.
     openai = openai_client.embeddings.create(model="example-embedding", input=["a", "b"], dimensions=8)
     assert vectors == [d.embedding for d in openai.data]
-    (default,) = gemini_client.models.embed_content(model="example-gemini", contents="a").embeddings
+    (default,) = gemini_client.models.embed_content(model="example-embedding", contents="a").embeddings
     assert len(default.values) == 1536
     assert fake.log() == []
 
