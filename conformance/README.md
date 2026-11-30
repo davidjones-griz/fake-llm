@@ -194,7 +194,7 @@ token counting, and each SDK's model list and lookup.
 ```
 conformance/sdk/python/
   .python-version    3.13
-  requirements.in    the four top-level packages, unpinned
+  requirements.in    the five top-level packages, unpinned (the three SDKs, pytest, and httpx for the test helpers)
   requirements.txt   the lock: every package pinned, with hashes (pip-compile output)
   pytest.ini
   conftest.py        the server and client fixtures
@@ -229,7 +229,7 @@ attempts. A "retries exhausted" test scripts exactly 3 errors, so an extra retry
 **Bumping a pin.** Edit nothing by hand. From `conformance/sdk/python/`, with Python 3.13 and
 pip-tools 7.6.2, rerun
 `pip-compile --generate-hashes --strip-extras --allow-unsafe --upgrade-package <name> requirements.in`
-and commit `requirements.txt` as written. Dependabot does this weekly for all four packages in one
+and commit `requirements.txt` as written. Dependabot does this weekly for all five packages in one
 pull request.
 
 **Latest releases.** The [SDK latest](../.github/workflows/sdk-latest.yml) workflow runs the suite
