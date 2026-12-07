@@ -1,8 +1,8 @@
 import java.util.Properties
 
 plugins {
-    kotlin("jvm") version "2.4.21"
-    kotlin("plugin.serialization") version "2.4.21"
+    kotlin("jvm") version "2.5.0"
+    kotlin("plugin.serialization") version "2.5.0"
     id("io.gitlab.arturbosch.detekt") version "1.23.8"
     id("org.jlleitschuh.gradle.ktlint") version "14.2.0"
 }
@@ -29,7 +29,7 @@ kotlin {
 }
 
 dependencies {
-    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.12.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.13.0")
     testImplementation("com.davidjonesgriz:fake-llm:$fakeLlmVersion")
     testImplementation("com.davidjonesgriz:fake-llm-junit-jupiter:$fakeLlmVersion")
     // The extension supports JUnit Jupiter 5.10.5 and later; kotlin("test") alone brings in 5.10.1.
