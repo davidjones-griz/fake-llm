@@ -1,8 +1,8 @@
 import kotlinx.kover.gradle.plugin.dsl.CoverageUnit
 
 plugins {
-    kotlin("jvm") version "2.4.21"
-    kotlin("plugin.serialization") version "2.4.21"
+    kotlin("jvm") version "2.5.0"
+    kotlin("plugin.serialization") version "2.5.0"
     application
     `maven-publish`
     id("com.gradleup.shadow") version "9.6.1"
@@ -44,7 +44,7 @@ application {
 
 dependencies {
     // `api`: the public scenario model exposes kotlinx-serialization types (KSerializer).
-    api("org.jetbrains.kotlinx:kotlinx-serialization-json:1.12.0")
+    api("org.jetbrains.kotlinx:kotlinx-serialization-json:1.13.0")
     testImplementation(kotlin("test"))
     // OpenApiConformanceTest: validates real responses against openapi/fake-llm.yaml (OAS 3.1).
     testImplementation("com.networknt:json-schema-validator:3.0.8")
